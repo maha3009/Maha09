@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cultural Contributions — Interactive Gallery</title>
+  <meta name="description" content="An interactive single-file webpage (HTML+CSS+JS) showcasing cultural contributions across regions and categories with search, filters, and a timeline." />
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121a37;
+      --ink:#eaf0ff;
+      --muted:#9fb1ff;
+      --accent:#7aa2ff;
+      --accent-2:#a37bff;
+      --ring: 0 0 0 3px rgba(122,162,255,.35);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    .light{
+      --bg:#f7f8fd;
+      --card:#ffffff;
+      --ink:#0e1328;
+      --muted:#55607a;
+      --accent:#355cff;
+      --accent-2:#7b2cff;
+      --ring: 0 0 0 3px rgba(53,92,255,.2);
+      --shadow: 0 10px 30px rgba(13,24,64,.12);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font:16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";background:radial-gradient(1200px 600px at 80% -10%, rgba(122,162,255,.15), transparent 50%),var(--bg);color:var(--ink)}
+    header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg, rgba(0,0,0,.35), transparent), var(--bg);backdrop-filter:saturate(1.1) blur(6px);border-bottom:1px solid rgba(255,255,255,.06)}
+    .wrap{max-width:1100px;margin:auto;padding:18px}
+    .hero{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+    h1{margin:0;font-size:clamp(1.4rem, 1rem + 2.2vw, 2.4rem);letter-spacing:.2px}
+    .subtitle{color:var(--muted);margin-top:6px}
+    .controls{display:flex;gap:10px;flex-wrap:wrap}
+    input[type="search"], select{background:var(--card);color:var(--ink);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;outline:none;box-shadow:var(--shadow)}
+    input[type="search"]{min-width:240px;flex:1}
+    .btn{appearance:none;background:linear-gradient(135deg,var(--accent),var(--accent-2));border:none;color:white;padding:10px 14px;border-radius:14px;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
+    .btn:focus{outline:none;box-shadow:var(--shadow), var(--ring)}
+    .toggle{display:flex;align-items:center;gap:8px}
+    main{max-width:1100px;margin:24px auto;padding:0 18px 100px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(240px,1fr));gap:16px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.04), transparent), var(--card);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+    .card:hover{transform:translateY(-2px);transition:.2s ease}
+    .badge{display:inline-flex;gap:6px;align-items:center;background:rgba(122,162,255,.18);color:var(--ink);padding:4px 10px;border-radius:999px;font-size:.8rem;border:1px solid rgba(122,162,255,.25)}
+    .title{font-weight:700;margin:8px 0 4px;font-size:1.05rem}
+    .meta{font-size:.9rem;color:var(--muted)}
+    .icon{font-size:1.6rem}
+    .footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+    .tag{font-size:.8rem;color:var(--muted)}
+    .pill{background:rgba(0,0,0,.2);padding:2px 8px;border-radius:999px}/* Timeline */
+.timeline{margin:34px 0;border-left:2px dashed rgba(122,162,255,.4);padding-left:16px}
+.event{margin:14px 0 14px 0;position:relative}
+.dot{position:absolute;left:-26px;top:3px;width:12px;height:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));border-radius:50%;box-shadow:0 0 0 4px rgba(122,162,255,.25)}
+.event h3{margin:0 0 6px;font-size:1rem}
+
+/* Modal */
+dialog{border:none;border-radius:18px;max-width:min(680px,92vw);background:var(--card);color:var(--ink);box-shadow:var(--shadow);}
+dialog::backdrop{background:rgba(6,10,26,.6);backdrop-filter: blur(4px)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.08);padding:12px 16px}
+.modal-body{padding:16px}
+
+/* Chips */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);cursor:pointer}
+.chip.active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:white;border:none}
+
+/* Footer note */
+.note{margin-top:26px;color:var(--muted);font-size:.92rem}
+
+/* Print */
+@media print{
+  header{position:static;background:transparent;border:none}
+  .btn,.toggle{display:none}
+  body{background:white;color:black}
+  .card{box-shadow:none;border-color:#ddd}
+}
+
+  </style>
+</head>
+<body class="light">
+  <header>
+    <div class="wrap hero">
+      <div>
+        <h1>🌍 Cultural Contributions — Interactive Gallery</h1>
+        <div class="subtitle">Explore achievements in art, science, language, cuisine, architecture, and more. Search, filter, and dive deeper.</div>
+      </div>
+      <div class="controls">
+        <input id="search" type="search" placeholder="Search by title, region, or keyword…" aria-label="Search" />
+        <select id="category" aria-label="Filter by category">
+          <option value="all">All categories</option>
+        </select>
+        <button class="btn" id="clear">Clear</button>
+        <label class="toggle" title="Toggle light/dark">
+          <input id="theme" type="checkbox" /> Dark
+        </label>
+      </div>
+    </div>
+  </header>  <main>
+    <section>
+      <div class="chips" id="regionChips" aria-label="Quick region filters"></div>
+      <div class="grid" id="grid" role="list"></div>
+      <p class="note">Tip: click any card to see a short background, era, and why it matters.</p>
+    </section><section>
+  <h2>📜 Timeline Highlights</h2>
+  <div class="timeline" id="timeline"></div>
+</section>
+
+  </main>  <dialog id="modal">
+    <div class="modal-header">
+      <strong id="modalTitle">Title</strong>
+      <button class="btn" id="closeModal" style="padding:6px 10px;border-radius:10px">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="chips" id="modalChips"></div>
+      <p id="modalDesc"></p>
+      <p class="meta" id="modalMeta"></p>
+    </div>
+  </dialog>  <script>
+    // --- Data --------------------------------------------------------------
+    const CONTRIBUTIONS = [
+      { id:1, title:"Classical Carnatic Music", icon:"🎼", category:"Music", region:"South India", era:"Ancient–Present", keywords:["ragam","talam","Tyagaraja"], description:"A system of South Indian classical music emphasizing intricate ragas, rhythmic cycles (talas), and improvisation; foundational to concerts and film music." },
+      { id:2, title:"Yoga & Ayurveda", icon:"🧘", category:"Wellness", region:"India", era:"c. 1500 BCE–Present", keywords:["asanas","doshas","holistic"], description:"Mind–body practices and traditional medicine focusing on balance and prevention; today part of global wellness culture." },
+      { id:3, title:"Siddha & Sangam Literature", icon:"📖", category:"Literature", region:"Tamilakam", era:"c. 300 BCE–300 CE", keywords:["Thirukkural","Akananuru","Purananuru"], description:"Classical Tamil poetry and ethics (e.g., Thirukkural) exploring love, war, virtue, and governance with refined meters and imagery." },
+      { id:4, title:"Bharatanatyam", icon:"💃", category:"Dance", region:"Tamil Nadu", era:"c. 200 BCE–Present", keywords:["Natya Shastra","mudras","abhinaya"], description:"A classical dance form known for expressive storytelling, precise footwork, and codified gestures (mudras)." },
+      { id:5, title:"Indo‑Islamic Architecture", icon:"🕌", category:"Architecture", region:"South Asia", era:"12th–18th c.", keywords:["arches","domes","inlay"], description:"Fusion of Persian, Turkish, and Indian motifs—gardens, domes, calligraphy, pietra dura—in monuments and forts." },
+      { id:6, title:"Zero & Place‑Value Notation", icon:"0️⃣", category:"Mathematics", region:"Ancient India", era:"c. 5th–7th c.", keywords:["Brahmagupta","decimal","algebra"], description:"Formalization of zero as a number and decimal place value enabled modern arithmetic, algebra, and computing." },
+      { id:7, title:"Silk Road Cuisine Exchanges", icon:"🍜", category:"Cuisine", region:"Asia", era:"Antiquity–Medieval", keywords:["spices","noodles","tea"], description:"Trade connected techniques and ingredients—spices, noodles, tea—shaping regional flavors across continents." },
+      { id:8, title:"Calligraphy & Scripts", icon:"✒️", category:"Language", region:"Global", era:"Ancient–Present", keywords:["Tamil","Devanagari","Arabic"], description:"Writing systems and calligraphic arts convey identity and aesthetics; scripts evolve with technology and culture." },
+      { id:9, title:"Festivals of Light", icon:"🪔", category:"Festivals", region:"South & Southeast Asia", era:"Ancient–Present", keywords:["Deepavali","community","ritual"], description:"Seasonal celebrations emphasizing renewal, community, and the triumph of knowledge over ignorance." },
+      { id:10, title:"Kalinga & Dravidian Temples", icon:"⛩️", category:"Architecture", region:"Eastern & Southern India", era:"7th–13th c.", keywords:["gopuram","vimana","stone"], description:"Stone temples with towering gopurams, intricate sculptures, and precise astronomical alignments." },
+      { id:11, title:"Classical Arabic & Persian Scholarship", icon:"📚", category:"Scholarship", region:"West & South Asia", era:"8th–14th c.", keywords:["translation","astronomy","medicine"], description:"Translation movements preserved and extended knowledge in mathematics, medicine, and astronomy." },
+      { id:12, title:"Martial Arts Traditions", icon:"🥋", category:"Martial Arts", region:"Asia", era:"Ancient–Present", keywords:["Kalaripayattu","discipline","self‑defense"], description:"Systems blending physical training, philosophy, and healing; influenced modern performance and cinema." },
+      { id:13, title:"Folk Crafts & Weaves", icon:"🧵", category:"Craft", region:"India", era:"Ancient–Present", keywords:["Kanchipuram","Madhubani","handloom"], description:"Regional textiles and crafts maintain heritage and livelihoods with sustainable techniques." },
+      { id:14, title:"Cinema & Storytelling", icon:"🎬", category:"Arts", region:"India", era:"20th–21st c.", keywords:["Kollywood","Bollywood","music"], description:"Film industries integrate music, dance, and social themes; a major global cultural export." },
+      { id:15, title:"Renaissance of Classical Arts", icon:"🎭", category:"Arts", region:"India", era:"20th c.", keywords:["revival","academies","gurukul"], description:"Institutional efforts and gurus revived classical forms, codified curricula, and expanded global audiences." }
+    ];
+
+    // --- Helpers -----------------------------------------------------------
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+    const state = { q:"", category:"all", region:"", theme:"light" };
+
+    const unique = (arr) => [...new Set(arr)];
+
+    function renderCategoryOptions(){
+      const cats = unique(CONTRIBUTIONS.map(c=>c.category)).sort();
+      const sel = $('#category');
+      cats.forEach(c=>{
+        const o = document.createElement('option');
+        o.value = c; o.textContent = c; sel.appendChild(o);
+      });
+    }
+
+    function renderRegionChips(){
+      const regions = unique(CONTRIBUTIONS.map(c=>c.region)).sort();
+      const wrap = $('#regionChips');
+      wrap.innerHTML = '';
+      const all = document.createElement('button');
+      all.className = 'chip' + (state.region===''? ' active':'');
+      all.textContent = 'All regions';
+      all.onclick = ()=>{ state.region=''; update(); };
+      wrap.appendChild(all);
+      regions.forEach(r=>{
+        const b = document.createElement('button');
+        b.className = 'chip' + (state.region===r? ' active':'');
+        b.textContent = r;
+        b.onclick = ()=>{ state.region = (state.region===r? '': r); update(); };
+        wrap.appendChild(b);
+      })
+    }
+
+    function matches(c){
+      const q = state.q.trim().toLowerCase();
+      const inSearch = !q || [c.title, c.region, c.era, ...(c.keywords||[])].join(' ').toLowerCase().includes(q);
+      const inCat = state.category==='all' || c.category===state.category;
+      const inRegion = !state.region || c.region===state.region;
+      return inSearch && inCat && inRegion;
+    }
+
+    function renderGrid(){
+      const grid = $('#grid');
+      const items = CONTRIBUTIONS.filter(matches);
+      grid.innerHTML = items.map(c=>`
+        <article class="card" role="listitem" tabindex="0" data-id="${c.id}">
+          <div class="badge"><span class="icon">${c.icon}</span>${c.category}</div>
+          <div class="title">${c.title}</div>
+          <div class="meta">${c.region} • ${c.era}</div>
+          <p style="margin:8px 0 0">${c.description.slice(0,110)}${c.description.length>110?'…':''}</p>
+          <div class="footer">
+            <span class="tag">Keywords: <span class="pill">${c.keywords.slice(0,3).join('</span> <span class="pill">')}</span></span>
+            <button class="btn" data-open="${c.id}" aria-label="Open details">Open</button>
+          </div>
+        </article>`).join('');
+
+      // attach events
+      $$('button[data-open], article.card').forEach(el=>{
+        const id = Number(el.getAttribute('data-open') || el.getAttribute('data-id'));
+        el.addEventListener('click', ()=> openModal(id));
+        el.addEventListener('keypress', (e)=>{ if(e.key==='Enter') openModal(id); });
+      })
+    }
+
+    function renderTimeline(){
+      const t = $('#timeline');
+      const sorted = [...CONTRIBUTIONS].slice(0,9).sort((a,b)=> (a.era||'').localeCompare(b.era||''));
+      t.innerHTML = sorted.map(c=>`
+        <div class="event">
+          <span class="dot" aria-hidden="true"></span>
+          <h3>${c.icon} ${c.title} <span class="meta">— ${c.era}</span></h3>
+          <div class="meta">${c.region} • ${c.category}</div>
+        </div>`).join('');
+    }
+
+    function openModal(id){
+      const c = CONTRIBUTIONS.find(x=>x.id===id);
+      if(!c) return;
+      $('#modalTitle').textContent = c.title;
+      $('#modalDesc').textContent = c.description;
+      $('#modalMeta').textContent = `${c.icon} ${c.category} • ${c.region} • ${c.era}`;
+      const mc = $('#modalChips');
+      mc.innerHTML = c.keywords.map(k=>`<span class="chip">${k}</span>`).join('');
+      $('#modal').showModal();
+    }
+
+    // --- Events & init ----------------------------------------------------
+    function update(){
+      renderRegionChips();
+      renderGrid();
+      renderTimeline();
+      saveState();
+    }
+
+    function saveState(){
+      try{ localStorage.setItem('cc_state', JSON.stringify(state)); }catch(e){}
+    }
+    function loadState(){
+      try{ const s = JSON.parse(localStorage.getItem('cc_state')||'{}'); Object.assign(state, s||{}); }catch(e){}
+    }
+
+    // Init
+    renderCategoryOptions();
+    loadState();
+    $('#search').value = state.q;
+    $('#category').value = state.category;
+    $('#theme').checked = state.theme !== 'light';
+
+    $('#search').addEventListener('input', e=>{ state.q = e.target.value; update(); });
+    $('#category').addEventListener('change', e=>{ state.category = e.target.value; update(); });
+    $('#clear').addEventListener('click', ()=>{ state.q=''; state.category='all'; state.region=''; $('#search').value=''; $('#category').value='all'; update(); });
+    $('#theme').addEventListener('change', e=>{
+      document.body.classList.toggle('light', !e.target.checked);
+      state.theme = e.target.checked? 'dark' : 'light';
+      saveState();
+    });
+
+    // apply theme on load
+    document.body.classList.toggle('light', state.theme==='light');
+
+    $('#closeModal').addEventListener('click', ()=> $('#modal').close());
+
+    update();
+  </script></body>
+</html>
